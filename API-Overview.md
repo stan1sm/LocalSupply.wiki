@@ -1,62 +1,93 @@
 # API Overview
 
-All routes are mounted under `/api/*`. The backend runs on port 3001 by default.
+All routes are mounted under `/api`. The backend runs on port 3001.
 
-## Auth
+Authentication uses `Authorization: Bearer <token>`. Buyer token from `/api/auth/login`, supplier token from `/api/suppliers/login`.
+
+## Auth (`/api/auth`)
+
+| Method | Endpoint | Auth |
+|---|---|---|
+| POST | `/register` | — |
+| POST | `/login` | — |
+| GET | `/verify-email?token=` | — |
+| POST | `/resend-verification` | — |
+| POST | `/forgot-password` | — |
+| POST | `/reset-password` | — |
+| GET | `/me` | buyer |
+| PATCH | `/profile` | buyer |
+| PATCH | `/password` | buyer |
+| DELETE | `/account` | buyer |
+| GET | `/vipps` | — |
+| GET | `/vipps/callback` | — |
+| GET | `/addresses` | buyer |
+| POST | `/addresses` | buyer |
+| PATCH | `/addresses/:id` | buyer |
+| DELETE | `/addresses/:id` | buyer |
+| GET | `/payment-methods` | buyer |
+| POST | `/payment-methods` | buyer |
+| PATCH | `/payment-methods/:id` | buyer |
+| DELETE | `/payment-methods/:id` | buyer |
+
+## Suppliers (`/api/suppliers`)
+
+| Method | Endpoint | Auth |
+|---|---|---|
+| POST | `/register` | — |
+| POST | `/login` | — |
+| GET | `/verify/:orgnr` | — |
+| GET | `/` | — |
+| GET | `/:id` | — |
+| GET | `/:id/products` | — |
+| PUT | `/:id/profile` | supplier |
+| POST | `/:id/products` | supplier |
+| POST | `/:id/logo` | supplier |
+| POST | `/:id/banner` | supplier |
+| DELETE | `/account` | supplier |
+
+## Products (`/api/products`)
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/auth/register` | Register a new buyer account |
-| POST | `/api/auth/login` | Login (returns JWT) |
-| GET | `/api/auth/verify-email` | Verify email with token |
-| GET | `/api/auth/vipps/callback` | Vipps OAuth callback |
+| GET | `/` | Paginated catalog search |
+| GET | `/stores` | List store codes |
+| GET | `/:id/substitutions` | Embedding-based substitutions |
+| POST | `/sync` | Trigger Kassal catalog sync |
 
-Supplier auth follows the same pattern under `/api/suppliers/auth/*`.
-
-## Products & Catalog
+## Cart (`/api/cart`)
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/products` | Paginated catalog search |
-| GET | `/api/products/search` | Embedding similarity search |
-| GET | `/api/products/:id` | Single product detail |
+| POST | `/match` | Match ingredient list against catalog |
+| POST | `/intent` | AI meal planner — free text to ingredient slots |
 
-## Cart
+## Orders (`/api/orders`)
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Auth |
 |---|---|---|
-| POST | `/api/cart/match` | Match ingredient list against catalog stores |
-| POST | `/api/cart/plan` | LLM meal planner — free-text input → ingredient slots |
+| POST | `/` | buyer |
+| GET | `/buyer/:buyerId` | buyer |
+| GET | `/supplier/:supplierId` | supplier |
+| PATCH | `/:id/status` | supplier |
 
-## Orders
+## Chat (`/api/chat`)
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Auth |
 |---|---|---|
-| POST | `/api/orders` | Create order |
-| GET | `/api/orders` | List orders for current user |
-| GET | `/api/orders/:id` | Order detail + status |
-| PATCH | `/api/orders/:id/status` | Update order status (supplier) |
+| POST | `/conversations` | buyer/supplier |
+| GET | `/conversations` | buyer/supplier |
+| GET | `/conversations/:id` | buyer/supplier |
+| POST | `/conversations/:id/messages` | buyer/supplier |
+| GET | `/conversations/:id/messages` | buyer/supplier |
 
-## Suppliers
+## Admin (`/api/admin`)
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Auth |
 |---|---|---|
-| POST | `/api/suppliers/register` | Register supplier account |
-| GET | `/api/suppliers/:id` | Supplier profile |
-| PUT | `/api/suppliers/:id` | Update supplier profile |
-| POST | `/api/suppliers/:id/products` | Upload product |
-| DELETE | `/api/suppliers/:id/products/:pid` | Remove product |
-
-## Addresses
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/addresses/autocomplete` | Address autocomplete |
-
-## Authentication headers
-
-```
-Authorization: Bearer <token>
-```
-
-Buyer token is returned from `/api/auth/login`. Supplier token from `/api/suppliers/auth/login`.
+| POST | `/login` | — |
+| GET | `/suppliers` | admin |
+| PATCH | `/suppliers/:id` | admin |
+| DELETE | `/suppliers/:id` | admin |
+| GET | `/users` | admin |
+| DELETE | `/users/:id` | admin |
+| GET | `/orders` | admin |

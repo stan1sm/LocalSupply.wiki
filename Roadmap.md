@@ -1,38 +1,26 @@
 # Roadmap
 
-## Recently shipped
+## Shipped
 
-- Supplier verification via Brreg + admin approval dashboard
-- Wolt Drive integration — live delivery pricing, tracking, and status webhooks
-- AI-powered meal planner (free-text → ingredient cart matching)
-- Email verification flow
-- Vipps OAuth login
+- Buyer-supplier chat messaging
+- Supplier settings — store profile, branding, opening hours, ordering preferences
+- Buyer settings — profile, saved addresses, payment methods, order history
+- Invoice PDF generation and delivery on order placement
+- Email service migrated to Resend
+- AI product substitutions via embedding similarity
+- Wolt Drive integration — delivery pricing, tracking, and status webhooks
+- AI meal planner — free-text input to ingredient cart matching
+- Supplier account verification via Brreg + admin approval dashboard
+- Email verification and password reset
+- Vipps OAuth login for buyers
 - Multi-store cart optimization
+- About, Privacy Policy, and Cookie Policy pages
 
-## In progress / up next
+## Open
 
-| Feature | Notes |
+| # | Feature |
 |---|---|
-| Checkout page | Full checkout flow — no implementation yet (#2) |
-| Order history and tracking | Order model exists, frontend may be incomplete (#34) |
-| Buyer settings — saved address/phone | Autofill in checkout; planned |
-| Marketplace category for local supplier goods | Supplier products not yet surfaced alongside catalog (#38) |
-
-## Backlog
-
-| Feature | Notes |
-|---|---|
-| Smart product substitutions | Embeddings exist, substitution logic not built (#37) |
-| Automated catalog sync on schedule | CLI script exists, no scheduler (#35) |
-| More product categories | Partial (#33) |
-| AI delivery option comparison | Currently Wolt Drive only (#6) |
-
-## Closed / done
-
-- #1 Retrieve products from stores via API
-- #3 Registration flow
-- #4 Deployment pipelines
-- #5 Login flow
-- #9/#10/#13 Cart optimization
-- #14 Main homepage
-- #23 Email verification
+| #64 | Vipps ePayment — initiate real payment at checkout |
+| #65 | Vipps login for suppliers |
+| #68 | Surface Wolt tracking link on buyer orders page |
+| #6 | AI delivery option comparison (fastest vs cheapest) |

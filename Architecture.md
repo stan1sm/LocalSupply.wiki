@@ -1,19 +1,17 @@
 # Architecture
 
-## Overview
-
 ```
-┌─────────────────┐         ┌──────────────────┐
-│  Next.js Frontend│ ──API──▶│  Express Backend  │
-│  (App Router)    │◀────────│  (TypeScript)     │
-└─────────────────┘         └────────┬─────────┘
-                                      │
-                          ┌───────────▼──────────┐
-                          │   PostgreSQL (Prisma) │
-                          └──────────────────────┘
+┌──────────────────┐         ┌──────────────────┐
+│  Next.js Frontend │──API──▶│  Express Backend  │
+│  (App Router)     │◀───────│  (TypeScript)     │
+└──────────────────┘         └────────┬──────────┘
+                                       │
+                           ┌───────────▼──────────┐
+                           │  PostgreSQL (Prisma)  │
+                           └──────────────────────┘
 ```
 
-External integrations: **Kassal API** (grocery catalog), **Wolt Drive** (delivery), **Brreg** (supplier verification), **OpenAI** (embeddings + meal planner), **Vipps** (OAuth).
+External integrations: Kassal API (grocery catalog), Wolt Drive (delivery), Brreg (supplier verification), OpenAI (embeddings + meal planner), Vipps (OAuth), Resend (email).
 
 ---
 
@@ -21,63 +19,55 @@ External integrations: **Kassal API** (grocery catalog), **Wolt Drive** (deliver
 
 ### Routes
 
-| Route file | Covers |
+| File | Covers |
 |---|---|
-| `auth.ts` | Register, login, email verification, Vipps OAuth |
-| `products.ts` | Catalog search, pagination, embedding similarity, store categorization |
-| `cart.ts` | Multi-store cart matching + LLM meal planner |
+| `auth.ts` | Buyer register, login, email verification, password reset, addresses, payment methods, Vipps OAuth |
+| `suppliers.ts` | Supplier register, login, profile, product upload, image upload, Brreg verification |
+| `products.ts` | Catalog search, pagination, embedding similarity, store listing |
+| `cart.ts` | Multi-store cart matching, AI meal planner |
 | `orders.ts` | Order creation and status management |
-| `suppliers.ts` | Supplier CRUD, product upload, profile management |
-| `addresses.ts` | Address utilities |
+| `chat.ts` | Buyer-supplier conversations and messages |
+| `admin.ts` | Supplier approval, user management, order overview |
 
-### Key library modules
+### Key lib modules
 
 | Module | Purpose |
 |---|---|
-| `aiClient.ts` | Thin OpenAI-compatible HTTP wrapper. Exposes `getEmbedding()` and `completeJson<T>()`. Works with any compatible endpoint. |
-| `embeddings.ts` | Generates and stores product embeddings; cosine similarity search over `ProductEmbedding.vectorJson` (JSON column, not a vector DB) |
-| `intentCartPlanner.ts` | LLM free-text meal planner — returns structured JSON ingredient slots for cart matching |
+| `aiClient.ts` | OpenAI-compatible HTTP wrapper. Exposes `getEmbedding()` and `completeJson<T>()` |
+| `embeddings.ts` | Generates and stores product embeddings; cosine similarity search over `ProductEmbedding.vectorJson` |
+| `intentCartPlanner.ts` | LLM meal planner — free-text input returns structured ingredient slots for cart matching |
 | `catalogSync.ts` | Paginated Kassal API importer with GTIN deduplication |
-| `email.ts` | Nodemailer. Set `EMAIL_VERIFICATION_ALLOW_FALLBACK=true` in dev to skip real SMTP |
+| `email.ts` | Resend email service. Set `EMAIL_VERIFICATION_ALLOW_FALLBACK=true` in dev to skip sending |
 
-### Database models (Prisma)
+### Database models
 
 | Model | Description |
 |---|---|
-| `User` | Buyer accounts (email/password + optional Vipps OAuth via `vippsSub`) |
-| `Supplier` | Seller accounts with store profile fields |
-| `Product` | Supplier-owned products (orderable) |
-| `CatalogProduct` + `CatalogProductPrice` | Kassal grocery data; prices are per `storeCode` |
-| `ProductEmbedding` | Embedding vectors stored as `Json`, keyed by `(productId, modelName)` |
-| `Order` / `OrderItem` | Link a `User` buyer to a `Supplier`; only `Product` (not `CatalogProduct`) appears in order items |
+| `User` | Buyer accounts |
+| `Supplier` | Supplier accounts with store profile |
+| `Product` | Supplier-owned orderable products |
+| `CatalogProduct` / `CatalogProductPrice` | Kassal grocery data; prices are per `storeCode` |
+| `ProductEmbedding` | Embedding vectors stored as JSON, keyed by `(productId, modelName)` |
+| `Order` / `OrderItem` | Buyer to supplier orders; only `Product` rows appear in items |
+| `Conversation` / `Message` | Buyer-supplier chat |
 
 ---
 
 ## Frontend (`/frontend/src/`)
 
-### Routing pattern
+### Routing
 
 Pages in `app/` are thin wrappers. All logic, state, and fetch calls live in `features/pages/<area>/`.
 
 ### Auth
 
-Two completely separate auth flows — no shared context or provider:
+Two separate auth flows with no shared context:
 
-| Flow | Token key | Dashboard route |
+| Flow | Token key | Dashboard |
 |---|---|---|
-| Buyer | `token` in localStorage | `/marketplace/dashboard` |
-| Supplier | `supplierToken` in localStorage | `/supplier/dashboard` |
+| Buyer | `localsupply-token` | `/marketplace/dashboard` |
+| Supplier | `localsupply-supplier-token` | `/supplier/dashboard` |
 
 ### API calls
 
 All fetches use `buildApiUrl(path)` from `src/lib/api.ts`, which prepends `NEXT_PUBLIC_API_BASE_URL`.
-
----
-
-## Delivery — Wolt Drive
-
-Orders use Wolt Drive for delivery pricing and tracking. The backend creates delivery quotes and orders via the Wolt Drive API. Webhook callbacks update order status in real time.
-
-## Supplier verification — Brreg
-
-New suppliers are verified against the Brønnøysund Register Centre (Brreg) by org number. An admin dashboard handles approval/rejection.
