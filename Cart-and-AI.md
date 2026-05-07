@@ -44,6 +44,24 @@ stop words: store brand names (coop, meny, rema, spar, joker, kiwi, bunnpris, od
 
 ---
 
+## Product search relevance scoring
+
+When a search query is present, `GET /api/products` re-ranks results client-side by a relevance score computed per product:
+
+| Signal | Points |
+|---|---|
+| Exact word boundary match in name | +50 |
+| Name starts with the search term | +30 |
+| Name contains the search term (substring) | +5 |
+| Brand has exact word boundary match | +15 |
+| Category has exact word boundary match | +10 |
+| Product has an image | +20 |
+| Product has a price | +10 |
+
+Scoring is applied per search term. Products with equal scores are further sorted so those with images come first. Products with placeholder/broken images are filtered from all results before scoring.
+
+---
+
 ## AI meal planner (`POST /api/cart/intent`)
 
 Seven-step pipeline:
